@@ -627,6 +627,7 @@ function TFDB::EnableDodgeball()
 	HookEvent("teamplay_round_start", TFDB.OnRoundStart, TFDB);
 	HookEvent(!IsInArenaMode() ? "teamplay_round_active" : "arena_round_start", TFDB.OnSetupFinished, TFDB);
 	HookEvent("teamplay_round_win", TFDB.OnRoundEnd, TFDB);
+	HookEvent("scorestats_accumulated_reset", TFDB.OnRoundEnd, TFDB);
 	HookEvent("player_spawn", TFDB.OnPlayerSpawn, TFDB);
 	HookEvent("player_death", TFDB.OnPlayerDeath, TFDB);
 	HookEvent("post_inventory_application", TFDB.OnPlayerInventory, TFDB);
@@ -750,6 +751,7 @@ function TFDB::DisableDodgeball()
 	UnhookEvent("teamplay_round_start", TFDB.OnRoundStart, TFDB);
 	UnhookEvent(!IsInArenaMode() ? "teamplay_round_active" : "arena_round_start", TFDB.OnSetupFinished, TFDB);
 	UnhookEvent("teamplay_round_win", TFDB.OnRoundEnd, TFDB);
+	UnhookEvent("scorestats_accumulated_reset", TFDB.OnRoundEnd, TFDB);
 	UnhookEvent("player_spawn", TFDB.OnPlayerSpawn, TFDB);
 	UnhookEvent("player_death", TFDB.OnPlayerDeath, TFDB);
 	UnhookEvent("post_inventory_application", TFDB.OnPlayerInventory, TFDB);

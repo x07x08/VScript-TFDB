@@ -666,7 +666,21 @@ class TFDB.Spawner
 		SetPropInt(hRocketEntity, "m_iDeflected", 0);
 
 		local hTarget = TFDB.SelectTarget(((iFlags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_UNASSIGNED : GetAnalogueTeam(hSpawnerTeam)));
+
+		if (hTarget == null) {
+			hRocketEntity.Kill();
+
+			return;
+		}
+
 		local hRocketOwner = TFDB.SelectTarget(GetAnalogueTeam(hTarget.GetTeam()));
+
+		if (hRocketOwner == null) {
+			hRocketEntity.Kill();
+
+			return;
+		}
+
 		SetPropEntity(hRocketEntity, "m_hThrower", hRocketOwner);
 
 		SetPropEntity(hRocketEntity, "m_hOriginalLauncher", hRocketEntity);
