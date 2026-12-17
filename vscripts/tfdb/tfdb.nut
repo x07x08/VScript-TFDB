@@ -50,6 +50,18 @@ TFDB.MaxTrails <- 32;
 TFDB.RocketTypes <- [];
 TFDB.SpawnerTypes <- {};
 
+local m_hThrower = "m_hThrower";
+local m_nButtons = "m_nButtons";
+local m_hMyWeapons = "DataMap.m_hMyWeapons";
+local m_iTeamNum = "m_iTeamNum";
+local m_hOwnerEntity = "m_hOwnerEntity";
+local m_flNextSecondaryAttack = "m_flNextSecondaryAttack";
+local m_iHealth = "m_iHealth";
+local m_iName = "m_iName";
+local m_iParent = "m_iParent";
+local m_iDesiredPlayerClass = "m_Shared.m_iDesiredPlayerClass";
+local m_flDamage = "m_flDamage";
+
 function TFDB::IsValidRocket(hScope)
 {
 	try
@@ -167,7 +179,7 @@ function TFDB::SelectTarget(iTeam, hRocketEntity = null)
 
 	if (hRocketEntity != null)
 	{
-		hRocketOwner = GetPropEntity(hRocketEntity, "m_hThrower");
+		hRocketOwner = GetPropEntity(hRocketEntity, m_hThrower);
 		hRocket = hRocketEntity.GetScriptScope().TFDB.Rocket;
 		vRocketPosition = hRocketEntity.GetOrigin();
 	}
@@ -204,7 +216,7 @@ function TFDB::PlayerThink()
 {
 	if (!::TFDB.IsEnabled) return;
 
-	if (!::TFDB.AllowPrimaryAttack) SetPropInt(self, "m_nButtons", (GetPropInt(self, "m_nButtons") & ~IN_ATTACK));
+	if (!::TFDB.AllowPrimaryAttack) SetPropInt(self, m_nButtons, (GetPropInt(self, m_nButtons) & ~IN_ATTACK));
 }
 
 function TFDB::BotThink()
@@ -215,22 +227,22 @@ function TFDB::BotThink()
 
 	local hProjectileEntity = null;
 	local vBotEyes = self.EyePosition();
-	local hWeapon = GetPropEntityArray(self, "m_hMyWeapons", 0);
+	local hWeapon = GetPropEntityArray(self, m_hMyWeapons, 0);
 	local vBotAngles = null;
 
 	while (hProjectileEntity = Entities.FindByClassnameWithin(hProjectileEntity, "tf_projectile_*", vBotEyes, ::TFDB.BotDeflectRadius))
 	{
 		if (hProjectileEntity.GetClassname() == "tf_projectile_syringe" ||
-		    (GetPropInt(hProjectileEntity, "m_iTeamNum") == self.GetTeam()))
+		    (GetPropInt(hProjectileEntity, m_iTeamNum) == self.GetTeam()))
 		{
 			continue;
 		}
 
-		if (HasProp(hProjectileEntity, "m_hOwnerEntity") && (GetPropEntity(hProjectileEntity, "m_hOwnerEntity") == self))
+		if (HasProp(hProjectileEntity, m_hOwnerEntity) && (GetPropEntity(hProjectileEntity, m_hOwnerEntity) == self))
 		{
 			continue;
 		}
-		else if (HasProp(hProjectileEntity, "m_hThrower") && (GetPropEntity(hProjectileEntity, "m_hThrower") == self))
+		else if (HasProp(hProjectileEntity, m_hThrower) && (GetPropEntity(hProjectileEntity, m_hThrower) == self))
 		{
 			continue;
 		}
@@ -242,7 +254,7 @@ function TFDB::BotThink()
 		if (vBotAngles.x >= 90.0) vBotAngles.x -= 360.0;
 
 		self.SnapEyeAngles(vBotAngles);
-		SetPropFloat(hWeapon, "m_flNextSecondaryAttack", 0);
+		SetPropFloat(hWeapon, m_flNextSecondaryAttack, 0);
 		hWeapon.SecondaryAttack();
 	}
 }
@@ -267,11 +279,11 @@ function TFDB::SpawnerThink()
 	}
 
 	if (!::TFDB.IsEnabled ||
-	    (GetPropInt(self, "m_iHealth") != 1) ||
+	    (GetPropInt(self, m_iHealth) != 1) ||
 	    (Time() < hSpawner.NextSpawnTime) ||
 	    !::TFDB.RoundStarted ||
 	    (hSpawner.FiredRockets.len() >= hSpawner.Type.MaxRockets) ||
-	    (GetPropInt(self, "m_iTeamNum") != ::TFDB.LastDeadTeam))
+	    (GetPropInt(self, m_iTeamNum) != ::TFDB.LastDeadTeam))
 	{
 		return;
 	}
@@ -294,8 +306,8 @@ function TFDB::PopulateSpawnPoints()
 
 		if (IsValidSpawner(hSpawnerScope)) continue;
 
-		strSpawnerName = GetPropString(hSpawnerEntity, "m_iName");
-		strSpawnerType = GetPropString(hSpawnerEntity, "m_iParent");
+		strSpawnerName = GetPropString(hSpawnerEntity, m_iName);
+		strSpawnerType = GetPropString(hSpawnerEntity, m_iParent);
 
 		if (((strSpawnerName.find("rocket_spawn_red") != null) || (strSpawnerName.find("tf_dodgeball_red") != null)))
 		{
@@ -307,8 +319,8 @@ function TFDB::PopulateSpawnPoints()
 			hSpawnerScope.TFDB <- {};
 			hSpawnerScope.TFDB.Spawner <- TFDB.Spawner(TFDB.SpawnerTypes[strSpawnerType]);
 			HookCustomThink(hSpawnerEntity, "TFDB_SpawnerThink", TFDB.SpawnerThink);
-			SetPropInt(hSpawnerEntity, "m_iTeamNum", TF_TEAM_RED);
-			SetPropInt(hSpawnerEntity, "m_iHealth", 1);
+			SetPropInt(hSpawnerEntity, m_iTeamNum, TF_TEAM_RED);
+			SetPropInt(hSpawnerEntity, m_iHealth, 1);
 		}
 		else if (((strSpawnerName.find("rocket_spawn_blu") != null) || (strSpawnerName.find("tf_dodgeball_blu") != null)))
 		{
@@ -320,8 +332,8 @@ function TFDB::PopulateSpawnPoints()
 			hSpawnerScope.TFDB <- {};
 			hSpawnerScope.TFDB.Spawner <- TFDB.Spawner(TFDB.SpawnerTypes[strSpawnerType]);
 			HookCustomThink(hSpawnerEntity, "TFDB_SpawnerThink", TFDB.SpawnerThink);
-			SetPropInt(hSpawnerEntity, "m_iTeamNum", TF_TEAM_BLUE);
-			SetPropInt(hSpawnerEntity, "m_iHealth", 1);
+			SetPropInt(hSpawnerEntity, m_iTeamNum, TF_TEAM_BLUE);
+			SetPropInt(hSpawnerEntity, m_iHealth, 1);
 		}
 	}
 }
@@ -341,8 +353,8 @@ function TFDB::RefreshSpawnPoints()
 
 		if (!IsValidSpawner(hSpawnerScope)) continue;
 
-		strSpawnerName = GetPropString(hSpawnerEntity, "m_iName");
-		strSpawnerType = GetPropString(hSpawnerEntity, "m_iParent");
+		strSpawnerName = GetPropString(hSpawnerEntity, m_iName);
+		strSpawnerType = GetPropString(hSpawnerEntity, m_iParent);
 
 		if (((strSpawnerName.find("rocket_spawn_red") != null) || (strSpawnerName.find("tf_dodgeball_red") != null)))
 		{
@@ -455,7 +467,7 @@ function TFDB::OnPlayerSpawn(hParams)
 	}
 
 	hClient.SetPlayerClass(TF_CLASS_PYRO);
-	SetPropInt(hClient, "m_Shared.m_iDesiredPlayerClass", TF_CLASS_PYRO);
+	SetPropInt(hClient, m_iDesiredPlayerClass, TF_CLASS_PYRO);
 	hClient.ForceRegenerateAndRespawn();
 }
 
@@ -506,12 +518,12 @@ function TFDB::OnPlayerInventory(hParams)
 
 	for (local iSlot = 1; iSlot < 5; iSlot++)
 	{
-		hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", iSlot);
+		hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, iSlot);
 
 		if (hWeapon != null) hWeapon.Kill();
 	}
 
-	hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", 0);
+	hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, 0);
 	hWeapon.AddAttribute("airblast_pushback_disabled", 1, -1);
 }
 
@@ -543,7 +555,7 @@ function TFDB::OnObjectDeflected(hParams)
 
 	if (hRocket.Flags & TFDB.RocketFlags.IsNeutral)
 	{
-		SetPropInt(hDeflected, "m_iTeamNum", TF_TEAM_SPECTATOR);
+		SetPropInt(hDeflected, m_iTeamNum, TF_TEAM_SPECTATOR);
 	}
 
 	local hDeflector = GetPlayerFromUserID(hParams.userid);
@@ -551,11 +563,11 @@ function TFDB::OnObjectDeflected(hParams)
 
 	hRocket.State = (hRocket.State | (TFDB.RocketStates.CanDrag | TFDB.RocketStates.Deflected)) & ~(TFDB.RocketStates.Stolen);
 	hRocket.Direction = hDeflector.EyeAngles().Forward();
-	hRocket.UpdateSkin(hDeflected, GetPropInt(hDeflector, "m_iTeamNum"));
+	hRocket.UpdateSkin(hDeflected, GetPropInt(hDeflector, m_iTeamNum));
 	hRocket.LastDeflectionTime = Time();
 	hRocket.Speed = hRocket.Type.CalculateSpeed(fModifier);
-	SetPropFloat(hDeflected, "m_flDamage", hRocket.Type.CalculateDamage(fModifier));
-	hRocket.UpdateParticles(hDeflected, GetPropInt(hDeflected, "m_iTeamNum"));
+	SetPropFloat(hDeflected, m_flDamage, hRocket.Type.CalculateDamage(fModifier));
+	hRocket.UpdateParticles(hDeflected, GetPropInt(hDeflected, m_iTeamNum));
 
 	if ((hRocket.Flags & TFDB.RocketFlags.IsSpeedLimited) && (hRocket.Speed >= hRocket.Type.SpeedLimit))
 	{
@@ -673,21 +685,21 @@ function TFDB::EnableDodgeball()
 		if (hClient.GetPlayerClass() != TF_CLASS_PYRO)
 		{
 			hClient.SetPlayerClass(TF_CLASS_PYRO);
-			SetPropInt(hClient, "m_Shared.m_iDesiredPlayerClass", TF_CLASS_PYRO);
+			SetPropInt(hClient, m_iDesiredPlayerClass, TF_CLASS_PYRO);
 			hClient.ForceRegenerateAndRespawn();
 
 			if (!TFDB.AlreadySetUp)
 			{
-				hClient.Weapon_Switch(GetPropEntityArray(hClient, "m_hMyWeapons", 0));
+				hClient.Weapon_Switch(GetPropEntityArray(hClient, m_hMyWeapons, 0));
 
 				for (local iSlot = 1; iSlot < 5; iSlot++)
 				{
-					hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", iSlot);
+					hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, iSlot);
 
 					if (hWeapon != null) hWeapon.Kill();
 				}
 
-				hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", 0);
+				hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, 0);
 				hWeapon.AddAttribute("airblast_pushback_disabled", 1, -1);
 
 				if ((iRoundState == iRoundRunning) || (iRoundState == GR_STATE_PREROUND))
@@ -699,16 +711,16 @@ function TFDB::EnableDodgeball()
 			continue;
 		}
 
-		hClient.Weapon_Switch(GetPropEntityArray(hClient, "m_hMyWeapons", 0));
+		hClient.Weapon_Switch(GetPropEntityArray(hClient, m_hMyWeapons, 0));
 
 		for (local iSlot = 1; iSlot < 5; iSlot++)
 		{
-			hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", iSlot);
+			hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, iSlot);
 
 			if (hWeapon != null) hWeapon.Kill();
 		}
 
-		hWeapon = GetPropEntityArray(hClient, "m_hMyWeapons", 0);
+		hWeapon = GetPropEntityArray(hClient, m_hMyWeapons, 0);
 		hWeapon.AddAttribute("airblast_pushback_disabled", 1, -1);
 
 		if ((iRoundState == iRoundRunning) || (iRoundState == GR_STATE_PREROUND))

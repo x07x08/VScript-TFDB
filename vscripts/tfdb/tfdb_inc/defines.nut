@@ -18,6 +18,17 @@ TFDB.ROCKET_MODEL                 <- "models/weapons/w_models/w_rocket.mdl";
 
 local strEntHit = "enthit";
 
+local m_flDamage = "m_flDamage";
+local m_iTeamNum = "m_iTeamNum";
+local m_hThrower = "m_hThrower";
+local m_bCritical = "m_bCritical";
+local m_iDeflected = "m_iDeflected";
+local m_hOriginalLauncher = "m_hOriginalLauncher";
+local m_hLauncher = "m_hLauncher";
+local m_MoveType = "m_MoveType";
+local m_nNextThinkTick = "m_nNextThinkTick";
+local m_nModelIndexOverrides = "DataMap.m_nModelIndexOverrides";
+
 class TFDB.RocketFlags
 {
 	None             = 0;
@@ -201,7 +212,7 @@ class TFDB.Rocket
 
 		this.State = this.State | TFDB.RocketStates.Stolen;
 
-		if (TFDB.NoDamageOnSteal) SetPropFloat(hRocketEntity, "m_flDamage", 0);
+		if (TFDB.NoDamageOnSteal) SetPropFloat(hRocketEntity, m_flDamage, 0);
 
 		if (this.Flags & TFDB.RocketFlags.CanBeStolen)
 		{
@@ -253,8 +264,8 @@ class TFDB.Rocket
 			return;
 		}
 
-		local iTargetTeam = (this.Flags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_UNASSIGNED : GetAnalogueTeam(GetPropInt(hRocketEntity, "m_iTeamNum"));
-		local hOwner = GetPropEntity(hRocketEntity, "m_hThrower");
+		local iTargetTeam = (this.Flags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_UNASSIGNED : GetAnalogueTeam(GetPropInt(hRocketEntity, m_iTeamNum));
+		local hOwner = GetPropEntity(hRocketEntity, m_hThrower);
 
 		if ((Time() - this.LastDeflectionTime) <= (this.Type.DragTimeMax + FrameTime()))
 		{
@@ -279,7 +290,7 @@ class TFDB.Rocket
 
 				this.EmitAlertSound(this.Target);
 
-				if (TFDB.NoDamageOnNoTarget) SetPropFloat(hRocketEntity, "m_flDamage", 0);
+				if (TFDB.NoDamageOnNoTarget) SetPropFloat(hRocketEntity, m_flDamage, 0);
 
 				if (this.Flags & TFDB.RocketFlags.OnNoTargetCmd)
 				{
@@ -305,7 +316,7 @@ class TFDB.Rocket
 
 				if (this.Flags & TFDB.RocketFlags.TeamlessHits)
 				{
-					SetPropInt(hRocketEntity, "m_iTeamNum", TF_TEAM_SPECTATOR);
+					SetPropInt(hRocketEntity, m_iTeamNum, TF_TEAM_SPECTATOR);
 				}
 
 				this.EmitAlertSound(this.Target);
@@ -465,7 +476,7 @@ class TFDB.Rocket
 			this.Particle = null;
 		}
 
-		if (GetPropInt(hRocketEntity, "m_bCritical") != 1)
+		if (GetPropInt(hRocketEntity, m_bCritical) != 1)
 		{
 			return;
 		}
@@ -647,7 +658,7 @@ class TFDB.Spawner
 			return;
 		}
 
-		local hSpawnerTeam = GetPropInt(hSpawnerEntity, "m_iTeamNum");
+		local hSpawnerTeam = GetPropInt(hSpawnerEntity, m_iTeamNum);
 		local hRocketScope = hRocketEntity.GetScriptScope();
 		hRocketScope.TFDB <- {};
 		hRocketScope.TFDB.Rocket <- TFDB.Rocket(TFDB.RocketTypes[iType]);
@@ -661,9 +672,9 @@ class TFDB.Spawner
 			false, Vector()
 		);
 
-		SetPropInt(hRocketEntity, "m_bCritical", (RandomFloat(0.0, 100.0) <= hRocket.Type.CritChance) ? 1 : 0);
-		SetPropInt(hRocketEntity, "m_iTeamNum", ((iFlags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_SPECTATOR : hSpawnerTeam));
-		SetPropInt(hRocketEntity, "m_iDeflected", 0);
+		SetPropInt(hRocketEntity, m_bCritical, (RandomFloat(0.0, 100.0) <= hRocket.Type.CritChance) ? 1 : 0);
+		SetPropInt(hRocketEntity, m_iTeamNum, ((iFlags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_SPECTATOR : hSpawnerTeam));
+		SetPropInt(hRocketEntity, m_iDeflected, 0);
 
 		local hTarget = TFDB.SelectTarget(((iFlags & TFDB.RocketFlags.IsNeutral) ? TF_TEAM_UNASSIGNED : GetAnalogueTeam(hSpawnerTeam)));
 
@@ -681,10 +692,10 @@ class TFDB.Spawner
 			return;
 		}
 
-		SetPropEntity(hRocketEntity, "m_hThrower", hRocketOwner);
+		SetPropEntity(hRocketEntity, m_hThrower, hRocketOwner);
 
-		SetPropEntity(hRocketEntity, "m_hOriginalLauncher", hRocketEntity);
-		SetPropEntity(hRocketEntity, "m_hLauncher", hRocketEntity);
+		SetPropEntity(hRocketEntity, m_hOriginalLauncher, hRocketEntity);
+		SetPropEntity(hRocketEntity, m_hLauncher, hRocketEntity);
 
 		local fModifier = hRocket.Type.CalculateModifier(0);
 		hRocket.LastDeflectionTime = Time();
@@ -695,11 +706,11 @@ class TFDB.Spawner
 		hRocket.Target = hTarget;
 		Entities.DispatchSpawn(hRocketEntity);
 
-		SetPropInt(hRocketEntity, "m_MoveType", MOVETYPE_FLY);
-		SetPropInt(hRocketEntity, "m_nNextThinkTick", -1);
-		SetPropFloat(hRocketEntity, "m_flDamage", hRocket.Type.CalculateDamage(fModifier));
+		SetPropInt(hRocketEntity, m_MoveType, MOVETYPE_FLY);
+		SetPropInt(hRocketEntity, m_nNextThinkTick, -1);
+		SetPropFloat(hRocketEntity, m_flDamage, hRocket.Type.CalculateDamage(fModifier));
 
-		SetPropInt(hRocketEntity, "m_nModelIndexOverrides", GetModelIndex((iFlags & TFDB.RocketFlags.CustomModel) ? hRocket.Type.Model : TFDB.ROCKET_MODEL));
+		SetPropInt(hRocketEntity, m_nModelIndexOverrides, GetModelIndex((iFlags & TFDB.RocketFlags.CustomModel) ? hRocket.Type.Model : TFDB.ROCKET_MODEL));
 		hRocket.UpdateSkin(hRocketEntity, hSpawnerTeam);
 		hRocket.UpdateParticles(hRocketEntity, hSpawnerTeam);
 
